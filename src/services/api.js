@@ -1,5 +1,15 @@
-const defaultEndpoint = 'http://127.0.0.1:8000/api/events';
-const endpoint = (import.meta.env.VITE_API_URL || defaultEndpoint).replace(/\/+$/, '');
+﻿const rawEnvUrl = import.meta.env.VITE_API_URL || '';
+const cleanedEnvUrl = rawEnvUrl
+  .trim()
+  .replace(/^\[+|\]+$/g, '')
+  .replace(/^\(+|\)+$/g, '')
+  .replace(/^https?:\/+/i, (m) => (m.toLowerCase().startsWith('http://') ? 'http://' : 'https://'));
+
+const defaultEndpoint = 'https://eventosusfa-api-p8e6.onrender.com/api/events';
+const candidate = (cleanedEnvUrl || defaultEndpoint).replace(/\/+$/, '');
+const endpoint = /^https?:\/\//i.test(candidate)
+  ? candidate
+  : `https://${candidate.replace(/^\/+/, '')}`;
 
 function toEmptyFieldMessage(msg) {
   if (typeof msg !== 'string') return 'El campo esta vacio';
