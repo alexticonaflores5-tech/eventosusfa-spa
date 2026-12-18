@@ -1,5 +1,18 @@
 const defaultEndpoint = 'http://127.0.0.1:8000/api/events';
-const endpoint = (import.meta.env.VITE_API_URL || defaultEndpoint).replace(/\/+$/, '');
+
+// Accepts a full endpoint or just the API origin, and tolerates values pasted
+// as Markdown links (e.g. "[https://host](https://host)").
+function resolveEndpoint(rawValue) {
+  const match = String(rawValue || '').match(/https?:\/\/[^\s\[\]()]+/);
+  if (!match) return defaultEndpoint;
+
+  const url = new URL(match[0]);
+  const path = url.pathname.replace(/\/+$/, '');
+  url.pathname = path === '' ? '/api/events' : path;
+  return url.toString().replace(/\/+$/, '');
+}
+
+const endpoint = resolveEndpoint(import.meta.env.VITE_API_URL);
 
 function toEmptyFieldMessage(msg) {
   if (typeof msg !== 'string') return 'El campo esta vacio';
